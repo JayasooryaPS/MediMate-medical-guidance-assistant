@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Medical Chatbot</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #chat-box { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; }
+    .user { color: blue; }
+    .bot { color: green; }
+  </style>
+</head>
+<body>
+  <h1>Medical Chatbot</h1>
+  <div id="chat-box"></div>
+  <input type="text" id="user-input" placeholder="Type your message" />
+  <button id="send-btn">Send</button>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    function addMessage(text, cls) {
+      const p = document.createElement('p');
+      p.className = cls;
+      p.textContent = text;
+      chatBox.appendChild(p);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', async () => {
+      const msg = userInput.value.trim();
+      if (!msg) return;
+      addMessage("You: " + msg, "user");
+      userInput.value = '';
+
+      try {
+        const res = await fetch('/get', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        if (data.reply) {
+          addMessage("Bot: " + data.reply, "bot");
+        } else {
+          addMessage("Bot: [Error: no reply field]", "bot");
+        }
+      } catch (e) {
+        addMessage("Bot: [Network error: " + e + "]", "bot");
+      }
+    });
+  </script>
+</body>
+</html>
